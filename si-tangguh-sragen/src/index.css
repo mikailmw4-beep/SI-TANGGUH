@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #0b111b;
+    color: #e8eef5;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom dark institutional scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b111b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #263548;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #374c67;
+}
+
+/* Leaflet dark styling adjustments */
+.leaflet-container {
+  background: #0b111b !important;
+  font-family: var(--font-sans);
+}
+
+.leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(65%);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #162232 !important;
+  color: #e8eef5 !important;
+  border: 1px solid #263548;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+  border-radius: 6px !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 17, 27, 0.85) !important;
+  color: #91a1b3 !important;
+  font-size: 11px !important;
+  border-top: 1px solid #263548;
+  border-left: 1px solid #263548;
+}
+
+.leaflet-control-attribution a {
+  color: #37bfd4 !important;
+}
+
+.leaflet-bar a {
+  background-color: #162232 !important;
+  color: #e8eef5 !important;
+  border-bottom: 1px solid #263548 !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #1b2939 !important;
+  color: #37bfd4 !important;
+}
+
+/* Custom range slider */
+input[type="range"].si-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #1b2939;
+  height: 6px;
+  border-radius: 3px;
+  border: 1px solid #263548;
+}
+
+input[type="range"].si-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #f2a43a;
+  cursor: pointer;
+  border: 1px solid #0b111b;
+}
+
+input[type="range"].si-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #f2a43a;
+  cursor: pointer;
+  border: 1px solid #0b111b;
+}
