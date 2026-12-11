@@ -1,6 +1,0 @@
-{
-  "name": "SI-TANGGUH Sragen",
-  "description": "Sistem Informasi Ketangguhan Desa-Desa di Sragen — Agricultural Vulnerability Intelligence and Fertilizer Shock Simulation Platform.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
