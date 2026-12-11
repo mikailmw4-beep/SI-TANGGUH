@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#DCEEF9" name="theme-color"/>
+<meta content="SI-TANGGUH Sragen: sistem informasi spasial dan simulasi ketangguhan desa terhadap guncangan harga pupuk." name="description"/>
+<title>SI-TANGGUH | Ketangguhan Desa Sragen</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="redesign.css" rel="stylesheet"/>
+<link href="map-first.css" rel="stylesheet"/>
+<link href="figma-theme.css" rel="stylesheet"/></head>
+<body>
+<div class="app-shell">
+<main class="main-area">
+<header class="topbar">
+<div class="mobile-brand"><div class="brand-mark small"><span>ST</span><i></i></div><b>SI-TANGGUH</b></div>
+<div class="breadcrumb"><span>SI-TANGGUH</span><b>/</b><strong id="crumbTitle">Peta Ketangguhan Desa</strong></div>
+<div class="topbar-right"><span class="location-chip"><span class="pin-dot"></span> Kabupaten Sragen</span><span class="topbar-divider"></span><span class="edition">PILOT V1.4</span></div>
+</header>
+<div class="content-wrap">
+<section class="page active map-first-page" id="page-map"><div class="page-heading compact-heading"><div><div class="eyebrow">PILOT V0 · 208 DESA</div><h1>SI-TANGGUH SRAGEN</h1><p>Sistem Informasi Ketangguhan Desa-Desa di Sragen terhadap guncangan harga pupuk</p><div class="hero-chips"><span class="hero-chip hero-chip-blue">FSVA 2025 · Sensus Pertanian 2023</span><span class="hero-chip hero-chip-paper">Data proksi dan dummy ditandai</span></div></div><div class="map-status-chip"><span class="status-pulse"></span><span id="mapStatus">Menyiapkan layanan peta</span></div></div><div class="map-first-layout"><div class="map-first-primary"><article class="panel map-panel map-first-map-panel"><div class="map-toolbar"><div><div class="panel-kicker" id="mapMetricKicker">CHOROPLETH DESA</div><h2 id="mapMetricTitle">Kerentanan IKD-SP Kabupaten Sragen</h2></div><span class="map-source-chip" id="mapBoundaryCount">Batas desa: memuat</span></div><div id="map"></div><div class="map-source">Batas desa/kelurahan: <a href="https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0" rel="noopener" target="_blank">BIG RBI · layanan administrasi desa/kelurahan</a> · Basemap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a></div></article><section aria-labelledby="mapToolsTitle" class="map-first-toolbox panel"><div class="map-tools-heading"><div><div class="panel-kicker">PENGATURAN EKSPLORASI</div><h2 id="mapToolsTitle">Atur apa yang ingin kamu lihat</h2><p class="map-tools-subtitle">Ganti layer peta, unit wilayah, model, atau asumsi skenario. Peta dan hasil di samping akan mengikuti pengaturan ini.</p></div></div><div class="spatial-control-panel panel">
+<div class="spatial-control-grid">
+<div class="field-block"><label for="mapLevelSelect">Unit pemetaan</label><select class="light-select" id="mapLevelSelect"><option value="village">Desa / kelurahan</option><option value="district">Kecamatan (agregasi)</option></select></div>
+<div class="field-block"><label for="mapMetricSelect">Layer indikator</label><select class="light-select" id="mapMetricSelect"><option value="ikd">IKD-SP · kerentanan aktif</option><option value="ikp">IKP FSVA · ketahanan pangan</option><option value="coverageGap">Akses pasokan (proksi cakupan subsidi)</option><option value="fst">FST · toleransi guncangan harga</option></select></div>
+<div class="spatial-control-actions"><button class="map-reset" id="resetMap">↺ <span>Seluruh Sragen</span></button><button class="download-button" id="exportSpatialAccess">Ekspor aksesibilitas CSV</button></div>
+</div>
+<div class="spatial-legend-row"><span id="mapLegendLabel">Kerentanan relatif: rendah</span><div class="legend-gradient"></div><span id="mapLegendHigh">tinggi</span><small id="mapLegendNote">Berdasarkan kuantil unit yang memiliki data</small></div>
+</div><div class="map-model-settings"><div class="map-setting-card"><div class="map-setting-title">MODEL ANALISIS</div><div class="control-block map-tool-control">
+<label for="modelSelect">Model indeks</label>
+<select class="dark-select" id="modelSelect">
+<option value="4">IKD-SP · 3 indikator (tanpa akses)</option>
+<option selected value="5">IKD-SP · 4 indikator (dengan akses)</option>
+</select>
+<p class="control-help" id="modelHelp">Seluruh 208 desa/kelurahan</p>
+</div></div><div class="map-setting-card"><div class="map-setting-title">AMBANG KATEGORI TINGGI</div><div class="control-block map-tool-control">
+<div class="label-row"><label for="thresholdInput">Ambang kategori tinggi</label><strong id="thresholdLabel">0,66</strong></div>
+<input id="thresholdInput" max="0.90" min="0.30" step="0.01" type="range" value="0.66"/>
+<div class="range-ends"><span>0,30</span><span>0,90</span></div>
+</div></div></div><div class="map-tools-subheading">Uji tekanan harga dan perluasan subsidi</div><div class="sim-control-grid map-scenario-controls">
+<article class="panel sim-control-panel"><div class="panel-heading"><div><div class="panel-kicker">INPUT SKENARIO 01</div><h2>Guncangan harga pupuk</h2></div><span class="control-icon">↗</span></div><div class="sim-big-value" id="simShockBig">+30%</div><div class="sim-slider-wrap"><input id="simShockInput" max="5" min="0" step="1" type="range" value="3"/><div class="range-ends"><span>Kondisi dasar</span><span>+100%</span></div></div><div class="sim-presets"><button data-shock="0">Dasar</button><button data-shock="10">+10%</button><button data-shock="20">+20%</button><button class="selected" data-shock="30">+30%</button><button data-shock="50">+50%</button><button data-shock="100">+100%</button></div><p class="control-note">Skenario dihitung pada rentang kenaikan 0–100% dengan titik skenario yang tersedia.</p></article>
+<article class="panel sim-control-panel"><div class="panel-heading"><div><div class="panel-kicker">INPUT SKENARIO 02</div><h2>Perluasan cakupan subsidi</h2></div><span class="control-icon">＋</span></div><div class="sim-big-value" id="coverageBig">+10 <small>poin persentase</small></div><div class="sim-slider-wrap"><input id="coverageInput" max="30" min="0" step="5" type="range" value="10"/><div class="range-ends"><span>0 pp</span><span>+30 pp</span></div></div><div class="coverage-illustration"><div class="coverage-track"><span id="coverageTrackFill"></span></div><span id="coverageTrackCaption">Perubahan cakupan diterapkan pada rekaman tersedia</span></div><p class="control-note">Penyesuaian cakupan dibatasi hingga maksimum 100% dan dihitung pada model 4 indikator (dengan akses).</p></article>
+</div><details class="map-advanced-tools"><summary>Parameter ekonomi, pembobotan AHP, dan pengaturan lanjutan</summary><div class="map-advanced-grid"><div class="control-block map-tool-control">
+<div class="label-row"><label for="shockInput">Kenaikan harga pupuk</label><strong id="shockLabel">+30%</strong></div>
+<input id="shockInput" max="5" min="0" step="1" type="range" value="3"/>
+<div class="range-ends"><span>Dasar</span><span>+100%</span></div>
+<div class="shock-pills" id="shockPills">
+<button data-shock="0">Dasar</button><button data-shock="10">10</button><button data-shock="20">20</button><button class="selected" data-shock="30">30</button><button data-shock="50">50</button><button data-shock="100">100</button>
+</div>
+</div><details class="sidebar-details" id="economicDetails">
+<summary><span>Parameter ekonomi</span><small>HP · HK · FB</small></summary>
+<div class="sidebar-details-content">
+<label for="hpInput">Harga pupuk campuran (Rp/kg)</label>
+<input id="hpInput" max="30000" min="500" step="50" type="number" value="4850"/>
+<label for="hkPadiInput">Harga gabah padi (Rp/kg)</label>
+<input id="hkPadiInput" max="30000" min="1000" step="100" type="number" value="8000"/>
+<label for="hkJagungInput">Harga jagung (Rp/kg)</label>
+<input id="hkJagungInput" max="30000" min="1000" step="100" type="number" value="5500"/>
+<div class="sidebar-subheading">Porsi biaya pupuk dari total biaya usaha tani</div>
+<div class="parameter-pair"><label for="fbPadiIrigasiInput">Padi irigasi (%)</label><input id="fbPadiIrigasiInput" max="40" min="1" step="0.01" type="number" value="10.59"/></div>
+<div class="parameter-pair"><label for="fbPadiTadahInput">Padi tadah hujan (%)</label><input id="fbPadiTadahInput" max="40" min="1" step="0.01" type="number" value="11.68"/></div>
+<div class="parameter-pair"><label for="fbJagungInput">Jagung (%)</label><input id="fbJagungInput" max="40" min="1" step="0.01" type="number" value="10.97"/></div>
+<p class="sidebar-hint">Produktivitas acuan tetap: padi 6,56 ton/ha dan jagung 5,93 ton/ha.</p>
+<button class="side-reset-button" id="resetParams">Pulihkan parameter awal</button>
+</div>
+</details><details class="sidebar-details" id="weightDetails">
+<summary><span>Pembobotan indikator</span><small>AHP · WLC</small></summary>
+<div class="sidebar-details-content">
+<div class="weight-order">Urutan matriks 4 × 4: Tekanan biaya pupuk, Ketergantungan, Akses, Kapasitas.</div>
+<label for="ahpUpload">Unggah matriks AHP 4 × 4 CSV (urutan: Tekanan, Ketergantungan, Akses, Kapasitas)</label>
+<input accept=".csv,text/csv" id="ahpUpload" multiple="" type="file"/>
+<div class="sidebar-status" id="ahpStatus" role="status">AHP berbasis literatur aktif · CR 0,004 · Tekanan 45,5% · Ketergantungan 14,1% · Akses 14,1% · Kapasitas 26,3%. Menunggu tinjauan pembimbing.</div>
+<div class="weight-preview" id="weightPreview"></div>
+<div class="sidebar-button-row">
+<button class="side-reset-button" id="downloadAHPTemplate">Unduh template</button>
+<button class="side-reset-button" id="resetWeights">Sama rata</button>
+</div>
+<p class="sidebar-hint">Matriks AHP 4 × 4 disusun peneliti dari literatur (tanpa kuesioner) dan hanya diterapkan jika valid dengan CR &lt; 0,10. Bobot Tekanan dibagi rata ke AR dan FB. Model 3 indikator (tanpa akses) menormalisasi ulang bobot tanpa akses.</p>
+</div>
+</details></div></details></section><details class="map-data-tools"><summary>Data lokasi kios dan pengaturan aksesibilitas</summary><div class="map-data-tools-body"><div class="spatial-tools-grid">
+<article class="panel kiosk-import-panel"><div class="panel-heading"><div><div class="panel-kicker">SUPPLY POINTS</div><h2>Lokasi kios pupuk</h2></div><span class="quality-tag quality-pending" id="kioskLayerStatus">Belum diimpor</span></div>
+<p class="spatial-panel-copy">Impor koordinat kios resmi/terverifikasi untuk menghitung jarak setiap desa ke titik pasokan terdekat. Titik tidak dibuat otomatis agar lokasi fisik tidak keliru.</p>
+<div class="kiosk-upload-row"><label class="file-upload-label" for="kioskCsvInput">Pilih CSV kios</label><input accept=".csv,text/csv" id="kioskCsvInput" type="file"/><button class="download-button" id="downloadKioskTemplate">Unduh template</button></div>
+<div class="kiosk-import-status" id="kioskImportStatus">Belum ada koordinat kios yang dimuat. Data aksesibilitas akan aktif setelah CSV berisi nama, lintang, bujur, dan sumber.</div>
+<div class="spatial-caveat">Metode jarak: garis lurus dari pusat bounding-box poligon desa ke kios terdekat. Bukan jarak jalan atau estimasi waktu tempuh.</div>
+</article>
+<article class="panel spatial-summary-panel"><div class="panel-heading"><div><div class="panel-kicker">ACCESSIBILITY SCREENING</div><h2>Ringkasan akses pasokan</h2></div></div>
+<div class="spatial-summary-grid"><div><span>Titik kios</span><strong id="spatialKioskCount">0</strong></div><div><span>Poligon desa cocok</span><strong id="spatialMatchedCount">—</strong></div><div><span>Rata-rata jarak</span><strong id="spatialMeanDistance">—</strong></div><div><span>Jarak terjauh</span><strong id="spatialMaxDistance">—</strong></div></div>
+<div class="spatial-caveat" id="spatialJoinStatus">Pencocokan batas desa dan data indeks menunggu layanan BIG.</div>
+</article>
+</div><div class="map-bottom-grid"><article class="panel map-stat-panel"><div class="panel-kicker">RINGKASAN WILAYAH TERPILIH</div><h2 id="districtTitle">Seluruh Kabupaten Sragen</h2><div class="district-stat-row" id="districtStats"></div></article><article class="panel data-status-panel"><div class="panel-kicker">STATUS DATA PILOT</div><h2>Apa yang nyata dan apa yang proksi</h2><ul class="status-list"><li><div><b>Tekanan biaya pupuk (AR, FB)</b><small>Tingkat kecamatan: FSVA 2025, Perbup 9/2026, PSEKP</small></div><span class="status-tag tag-real">Nyata</span></li><li><div><b>Ketergantungan dan kapasitas ekonomi</b><small>Proksi FSVA: lahan per penduduk, miskin desil 1</small></div><span class="status-tag tag-proxy">Proksi</span></li><li><div><b>Akses pasokan</b><small>Proksi cakupan pupuk subsidi, 142 dari 208 desa</small></div><span class="status-tag tag-proxy">Proksi</span></li><li><div><b>Bobot AHP</b><small>Penilaian peneliti berbasis literatur, CR 0,004</small></div><span class="status-tag tag-pending">Ditinjau</span></li></ul></article><article class="panel map-note-panel"><div class="panel-kicker">CARA MEMBACA PETA</div><p id="mapReadingNote">Klik poligon desa untuk melihat profil. Warna menunjukkan tingkat kerentanan relatif menurut layer yang dipilih. Area abu-abu menandakan data indikator tidak tersedia untuk unit tersebut.</p><p class="spatial-caveat">Batas spasial digunakan untuk visualisasi dan perlu diverifikasi terhadap referensi batas resmi pemerintah daerah sebelum dipakai untuk keputusan administratif.</p></article></div><article class="panel spatial-table-panel"><div class="panel-heading"><div><div class="panel-kicker">VILLAGE ACCESS PROFILE</div><h2>Desa menurut jarak ke kios terdekat</h2></div><span class="table-note" id="spatialTableNote">Aktif setelah koordinat kios dimuat</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>DESA</th><th>KECAMATAN</th><th>KIOS TERDEKAT</th><th>JARAK GARIS LURUS</th><th>IKD-SP</th></tr></thead><tbody id="spatialAccessTableBody"><tr><td class="empty-cell" colspan="5">Impor koordinat kios pupuk untuk menghitung profil aksesibilitas.</td></tr></tbody></table></div></article></div></details></div><aside aria-label="Hasil dan dampak analisis" class="map-first-insights"><div class="results-heading"><div class="panel-kicker">HASIL ANALISIS</div><h2>Ringkasan dan dampak</h2></div><div class="kpi-grid map-results-kpis" id="overviewKpis">
+<article class="kpi-card"><div class="kpi-top"><span>DESA DIANALISIS</span><span class="kpi-symbol">⌂</span></div><div class="kpi-value" id="kpiVillages">208</div><div class="kpi-foot">Kabupaten Sragen</div></article>
+<article class="kpi-card"><div class="kpi-top"><span>RATA-RATA IKD-SP</span><span class="kpi-symbol">◌</span></div><div class="kpi-value" id="kpiMean">0,178</div><div class="kpi-foot" id="kpiMeanFoot">Nilai kondisi dasar</div></article>
+<article class="kpi-card"><div class="kpi-top"><span>RATA-RATA SKENARIO</span><span class="kpi-symbol">⌁</span></div><div class="kpi-value" id="kpiScenario">0,214</div><div class="kpi-foot" id="kpiScenarioFoot">Pada kenaikan +30%</div></article>
+<article class="kpi-card accent-card"><div class="kpi-top"><span>KATEGORI TINGGI</span><span class="kpi-symbol">↗</span></div><div class="kpi-value" id="kpiHigh">0</div><div class="kpi-foot" id="kpiHighFoot">Ambang &gt; 0,66</div></article>
+</div><aside aria-label="Profil wilayah terpilih" class="panel profile-panel map-results-profile"><div class="panel-heading"><div><div class="panel-kicker">VILLAGE INTELLIGENCE</div><h2>Profil desa</h2></div><span class="profile-mark">⌂</span></div>
+<div class="field-block"><label for="districtSelect">Kecamatan</label><select class="light-select" id="districtSelect"></select></div>
+<div class="field-block"><label for="villageSelect">Desa / kelurahan</label><select class="light-select" id="villageSelect"></select></div>
+<div class="profile-score-block"><div><span class="mini-label">INDEKS KERENTANAN</span><div class="big-score" id="profileScore">0,000</div></div><div class="category-badge low" id="profileCategory">RENDAH</div></div>
+<div class="profile-mini-grid"><div><span>FST</span><strong id="profileFst">--</strong></div><div><span>Cakupan subsidi</span><strong id="profileCoverage">--</strong></div><div><span>Kios terdekat</span><strong id="profileNearestKiosk">Belum tersedia</strong></div></div>
+<div class="profile-divider"></div><div class="mini-label">KONTRIBUSI RELATIF INDIKATOR</div><div class="indicator-bars" id="indicatorBars"></div>
+<div class="insight-box"><div class="insight-icon">✳</div><div><strong id="insightTitle">Faktor dominan</strong><p id="insightText">Pilih desa untuk melihat faktor relatif tertinggi.</p></div></div>
+</aside><article class="panel chart-panel map-results-impact"><div class="panel-heading"><div><div class="panel-kicker">PERUBAHAN INDEKS</div><h2>Desa dengan kenaikan indeks terbesar</h2></div><span class="panel-tag">TOP 12</span></div><div class="chart-wrap sim-bars-wrap"><canvas id="impactChart"></canvas></div></article><article class="panel table-panel sim-table-panel map-results-table"><div class="panel-heading"><div><div class="panel-kicker">HASIL PER DESA</div><h2>Rincian skenario harga</h2></div><button class="download-button" id="exportScenario">↓ Ekspor CSV</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>DESA</th><th>KECAMATAN</th><th>IKD-SP DASAR</th><th>IKD-SP SKENARIO</th><th>PERUBAHAN</th><th>KATEGORI</th></tr></thead><tbody id="scenarioTableBody"></tbody></table></div></article></aside></div><section aria-label="Modul analisis dan operasional" class="map-extra-modules"><details class="map-module-accordion" id="analysisAccordion"><summary><div class="map-module-summary-copy"><strong>Analisis lanjutan</strong><small>Perbandingan skenario, prioritas desa, validasi hubungan dengan IKP FSVA, dan sensitivitas bobot.</small></div><span aria-hidden="true" class="map-module-chevron"></span></summary><div class="map-module-content"><section class="page map-embedded-module" id="page-analytics">
+<div class="page-heading"><div><div class="eyebrow">DECISION INTELLIGENCE</div><h1>Analisis Lanjutan</h1><p>Bandingkan pilihan skenario, identifikasi desa yang perlu ditinjau lebih dahulu, uji hubungan indeks dengan IKP FSVA, dan periksa stabilitas hasil terhadap bobot.</p></div><div class="heading-meta"><span class="meta-label">MODUL</span><strong>4 ANALISIS</strong><span class="meta-sub">Scenario · Priority · Validation · Sensitivity</span></div></div>
+<article class="panel analytics-panel">
+<div class="panel-heading"><div><div class="panel-kicker">01 · SCENARIO COMPARISON</div><h2>Perbandingan skenario kebijakan</h2></div><button class="download-button" id="exportComparison">↓ Ekspor CSV</button></div>
+<p class="analytics-intro">Bandingkan kondisi dasar, tekanan harga pupuk, dan skenario tekanan harga yang disertai perluasan cakupan subsidi. Ketiga skenario menggunakan unit analisis yang sama.</p>
+<div class="analytics-controls">
+<div class="field-block"><label for="compareShockSelect">Kenaikan harga pada skenario tekanan</label><select class="light-select" id="compareShockSelect"><option value="10">+10%</option><option value="20">+20%</option><option value="30">+30%</option><option selected="" value="50">+50%</option><option value="100">+100%</option></select></div>
+<div class="field-block"><label for="compareCoverageInput">Tambahan cakupan pada skenario intervensi</label><div class="inline-range"><input id="compareCoverageInput" max="30" min="0" step="5" type="range" value="10"/><strong id="compareCoverageValue">+10 pp</strong></div></div>
+</div>
+<div class="scenario-card-grid" id="comparisonCards"></div>
+<div class="chart-wrap comparison-chart-wrap"><canvas id="comparisonChart"></canvas></div>
+<div class="data-note" id="comparisonNote"><b>Catatan skenario</b><p>Perluasan cakupan dihitung sebagai pengurangan kesenjangan cakupan subsidi pada model 4 indikator (dengan akses).</p></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>SKENARIO</th><th>UNIT</th><th>RATA-RATA IKD-SP</th><th>DESA KATEGORI TINGGI</th><th>SEDANG</th><th>RENDAH</th></tr></thead><tbody id="comparisonTableBody"></tbody></table></div>
+</article>
+<article class="panel analytics-panel">
+<div class="panel-heading"><div><div class="panel-kicker">02 · PRIORITY INTERVENTION</div><h2>Pemeringkatan desa untuk tindak lanjut</h2></div><button class="download-button" id="exportPriority">↓ Ekspor CSV</button></div>
+<p class="analytics-intro">Penyaringan awal menggabungkan kategori indeks kondisi dasar, hasil skenario aktif, dan FST. Faktor dominan membantu mengarahkan pemeriksaan lanjutan, bukan menetapkan alokasi anggaran secara otomatis.</p>
+<div class="priority-rule-grid"><div><b>P1 · Segera ditinjau</b><span>IKD-SP dasar di atas ambang atau FST ≤ 30%.</span></div><div><b>P2 · Perlu perhatian</b><span>IKD-SP skenario aktif di atas ambang atau FST ≤ 50%.</span></div><div><b>P3 · Pemantauan</b><span>Belum memenuhi kondisi P1/P2 pada parameter terpilih.</span></div></div>
+<div class="kpi-grid priority-kpis"><article class="kpi-card"><div class="kpi-top"><span>P1 · SEGERA DITINJAU</span></div><div class="kpi-value" id="priorityP1">0</div><div class="kpi-foot">Desa dalam kelompok prioritas 1</div></article><article class="kpi-card"><div class="kpi-top"><span>P2 · PERLU PERHATIAN</span></div><div class="kpi-value" id="priorityP2">0</div><div class="kpi-foot">Desa dalam kelompok prioritas 2</div></article><article class="kpi-card"><div class="kpi-top"><span>P3 · PEMANTAUAN</span></div><div class="kpi-value" id="priorityP3">0</div><div class="kpi-foot">Desa dalam kelompok prioritas 3</div></article><article class="kpi-card accent-card"><div class="kpi-top"><span>UNIT ANALISIS</span></div><div class="kpi-value" id="priorityN">0</div><div class="kpi-foot" id="priorityModelLabel">Model aktif</div></article></div>
+<div class="priority-filter-row"><span id="priorityContext">Kondisi dasar · guncangan harga +30%</span><label for="priorityFilter">Tampilkan</label><select class="light-select" id="priorityFilter"><option value="all">Semua prioritas</option><option value="P1">P1 saja</option><option value="P2">P2 saja</option><option value="P3">P3 saja</option></select></div>
+<div class="table-scroll"><table class="data-table priority-table"><thead><tr><th>URUTAN</th><th>DESA / KECAMATAN</th><th>PRIORITAS</th><th>IKD-SP DASAR</th><th>IKD-SP SKENARIO</th><th>FST</th><th>FAKTOR DOMINAN &amp; TINDAK LANJUT AWAL</th></tr></thead><tbody id="priorityTableBody"></tbody></table></div>
+<div class="data-note"><b>Batas interpretasi</b><p>P1–P3 adalah aturan penyaringan analitis yang transparan pada prototipe ini. Hasil perlu diperiksa dengan data lapangan, kapasitas program, dan pertimbangan instansi sebelum menjadi keputusan intervensi.</p></div>
+</article>
+<article class="panel analytics-panel">
+<div class="panel-heading"><div><div class="panel-kicker">03 · MODEL VALIDATION</div><h2>Uji hubungan dengan IKP FSVA 2025</h2></div><span class="panel-tag">SPEARMAN RANK</span></div>
+<p class="analytics-intro">IKP kontinu digunakan sebagai pembanding eksternal. Dalam FSVA, IKP lebih tinggi menunjukkan ketahanan pangan yang lebih baik; IKD-SP lebih tinggi menunjukkan kerentanan terhadap guncangan harga pupuk yang lebih besar.</p>
+<div class="validation-stat-grid"><div class="validation-stat"><span>IKD-SP 3 indikator (tanpa akses)</span><strong id="validationRho4">—</strong><small id="validationN4">n = —</small></div><div class="validation-stat"><span>IKD-SP 4 indikator (dengan akses)</span><strong id="validationRho5">—</strong><small id="validationN5">n = —</small></div><div class="validation-stat validation-stat-active"><span>Model yang sedang dipilih</span><strong id="validationActiveRho">—</strong><small id="validationActiveN">n = —</small></div></div>
+<div class="chart-wrap validation-chart-wrap"><canvas id="validationChart"></canvas></div>
+<div class="data-note" id="validationInterpretation"><b>Interpretasi</b><p>Hubungan korelasional bukan bukti sebab-akibat dan bukan ukuran akurasi prediksi.</p></div>
+<div class="validation-caveat"><b>Mengapa IKP kontinu?</b><span>Workbook penelitian mencatat distribusi kelas FSVA komposit yang terkonsentrasi pada prioritas 5–6. IKP kontinu memiliki variasi lebih luas sehingga lebih informatif untuk uji hubungan monotonic. Model 4 indikator (dengan akses) hanya mencakup 142 desa yang memiliki catatan cakupan subsidi, sedangkan model 4 mencakup 208 desa.</span></div>
+</article>
+<article class="panel analytics-panel">
+<div class="panel-heading"><div><div class="panel-kicker">04 · WEIGHT SENSITIVITY</div><h2>Analisis sensitivitas pembobotan</h2></div><button class="download-button" id="resetSensitivity">Pulihkan bobot sama rata</button></div>
+<p class="analytics-intro">Ubah nilai preferensi relatif tiap indikator. Website akan menormalisasi jumlahnya menjadi 100%, menghitung ulang indeks, lalu membandingkannya dengan bobot analisis aktif.</p>
+<div class="sensitivity-layout">
+<div class="sensitivity-controls">
+<div class="sensitivity-weight-row"><label for="sensAR">Keterjangkauan pupuk (AR)</label><input id="sensAR" max="60" min="0" step="1" type="range" value="20"/><b id="sensARValue">20</b></div>
+<div class="sensitivity-weight-row"><label for="sensFB">Beban biaya pupuk (FB)</label><input id="sensFB" max="60" min="0" step="1" type="range" value="20"/><b id="sensFBValue">20</b></div>
+<div class="sensitivity-weight-row"><label for="sensDEP">Ketergantungan pertanian (proksi)</label><input id="sensDEP" max="60" min="0" step="1" type="range" value="20"/><b id="sensDEPValue">20</b></div>
+<div class="sensitivity-weight-row"><label for="sensGAP">Akses pasokan (proksi cakupan subsidi)</label><input id="sensGAP" max="60" min="0" step="1" type="range" value="20"/><b id="sensGAPValue">20</b></div>
+<div class="sensitivity-weight-row"><label for="sensECO">Kapasitas ekonomi (proksi kemiskinan)</label><input id="sensECO" max="60" min="0" step="1" type="range" value="20"/><b id="sensECOValue">20</b></div>
+<div class="sensitivity-preview" id="sensitivityWeightPreview"></div>
+<p class="control-note" id="sensitivityModelNote">Pada model 3 indikator (tanpa akses), bobot GAP dikeluarkan dan bobot lain dinormalisasi ulang.</p>
+</div>
+<div class="sensitivity-results">
+<div class="sensitivity-kpis"><div><span>RATA-RATA AKTIF</span><strong id="sensMeanActive">—</strong></div><div><span>RATA-RATA UJI</span><strong id="sensMeanTest">—</strong></div><div><span>PERUBAHAN</span><strong id="sensMeanDelta">—</strong></div><div><span>KORELASI PERINGKAT</span><strong id="sensRankRho">—</strong></div><div><span>TOP 20 BERTAHAN</span><strong id="sensTopOverlap">—</strong></div><div><span>DESA KATEGORI TINGGI</span><strong id="sensHighChange">—</strong></div></div>
+<div class="chart-wrap sensitivity-chart-wrap"><canvas id="sensitivityChart"></canvas></div>
+</div>
+</div>
+<div class="data-note" id="sensitivityNote"><b>Membaca hasil sensitivitas</b><p>Korelasi peringkat yang mendekati 1 berarti urutan desa relatif stabil pada bobot uji. Perubahan besar menunjukkan hasil lebih sensitif terhadap asumsi pembobotan.</p></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>DESA</th><th>KECAMATAN</th><th>PERINGKAT AKTIF</th><th>PERINGKAT UJI</th><th>PERUBAHAN INDEKS</th><th>PERUBAHAN PERINGKAT</th></tr></thead><tbody id="sensitivityTableBody"></tbody></table></div>
+<button class="download-button sensitivity-export" id="exportSensitivity">↓ Ekspor hasil sensitivitas CSV</button>
+</article>
+</section></div></details><details class="map-module-accordion" id="resilienceAccordion"><summary><div class="map-module-summary-copy"><strong>Ketahanan &amp; metodologi</strong><small>Distribusi FST, parameter pengukuran, cakupan, sumber data, dan batas interpretasi.</small></div><span aria-hidden="true" class="map-module-chevron"></span></summary><div class="map-module-content"><section class="page map-embedded-module" id="page-resilience">
+<div class="page-heading"><div><div class="eyebrow">FERTILIZER SHOCK TOLERANCE</div><h1>Ketahanan Desa</h1><p>Identifikasi ambang kenaikan harga pupuk yang mulai mendorong indeks melewati kategori tinggi. Hasil dihitung ulang setiap kali parameter, bobot, atau ambang diubah.</p></div><div class="heading-meta"><span class="meta-label">BATAS PENCARIAN</span><strong>+100%</strong><span class="meta-sub" id="fstThresholdMeta">Ambang kategori tinggi 0,66</span></div></div>
+<div class="kpi-grid resilience-kpis"><article class="kpi-card"><div class="kpi-top"><span>AMBANG TERLEWATI</span><span class="kpi-symbol">↗</span></div><div class="kpi-value" id="fstCrossed">0</div><div class="kpi-foot">FST ditemukan ≤ +200%</div></article><article class="kpi-card"><div class="kpi-top"><span>BELUM TERLEWATI</span><span class="kpi-symbol">⌁</span></div><div class="kpi-value" id="fstNotCrossed">0</div><div class="kpi-foot">Tidak melewati hingga +100%</div></article><article class="kpi-card"><div class="kpi-top"><span>SUDAH TINGGI DI DASAR</span><span class="kpi-symbol">◈</span></div><div class="kpi-value" id="fstAlreadyHigh">0</div><div class="kpi-foot">Melewati ambang pada kondisi dasar</div></article><article class="kpi-card accent-card"><div class="kpi-top"><span>RATA-RATA FST</span><span class="kpi-symbol">◌</span></div><div class="kpi-value" id="fstMean">--</div><div class="kpi-foot">Di antara desa yang memiliki FST</div></article></div>
+<div class="dashboard-grid fst-grid"><article class="panel chart-panel"><div class="panel-heading"><div><div class="panel-kicker">AMBANG KETAHANAN</div><h2>Desa dengan FST terendah</h2></div><span class="panel-tag">TOP 12</span></div><div class="chart-wrap fst-chart-wrap"><canvas id="fstChart"></canvas></div></article><article class="panel chart-panel fst-explain"><div class="panel-heading"><div><div class="panel-kicker">INTERPRETASI</div><h2>Membaca nilai FST</h2></div><span class="panel-tag">PANDUAN</span></div><div class="fst-scale"><div class="scale-item"><span class="scale-dot low-dot"></span><div><strong>FST lebih rendah</strong><p>Ambang kategori tinggi terlampaui pada guncangan yang lebih kecil.</p></div></div><div class="scale-item"><span class="scale-dot mid-dot"></span><div><strong>FST lebih tinggi</strong><p>Diperlukan kenaikan harga lebih besar sebelum indeks melewati ambang.</p></div></div><div class="scale-item"><span class="scale-dot neutral-dot"></span><div><strong>Tidak terlampaui</strong><p>Indeks belum melewati ambang hingga skenario +100%.</p></div></div></div><p class="fst-footnote">FST adalah ambang sensitivitas model, bukan jaminan bahwa desa aman dari dampak kenaikan harga.</p></article></div>
+<article class="panel table-panel"><div class="panel-heading"><div><div class="panel-kicker">HASIL PER DESA</div><h2>Daftar Fertilizer Shock Tolerance</h2></div><button class="download-button" id="exportFst">↓ Ekspor CSV</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>DESA</th><th>KECAMATAN</th><th>IKD-SP DASAR</th><th>FST</th><th>STATUS</th></tr></thead><tbody id="fstTableBody"></tbody></table></div></article>
+</section><section class="page map-embedded-module" id="page-method">
+<div class="page-heading"><div><div class="eyebrow">MODEL &amp; DATA FRAMEWORK</div><h1>Metodologi</h1><p>Kerangka pengukuran, indikator, dan asumsi yang membentuk hasil SI-TANGGUH.</p></div><div class="heading-meta"><span class="meta-label">AGREGASI INDEKS</span><strong>WLC</strong><span class="meta-sub">Weighted Linear Combination</span></div></div>
+<article class="panel method-intro"><div class="method-intro-mark">Σ</div><div><div class="panel-kicker">KERANGKA PENGUKURAN</div><h2>Indeks komposit ketangguhan desa terhadap guncangan harga pupuk</h2><p>SI-TANGGUH mengolah indikator sosial-ekonomi dan pertanian menjadi indeks komposit untuk mengevaluasi sensitivitas desa terhadap kenaikan harga pupuk. Nilai indikator dinormalisasi pada skala 0–1 dan digabungkan menggunakan bobot. Rentang normalisasi AR dan FB ditambatkan pada parameter acuan awal agar perubahan input harga/biaya tetap terbaca secara konsisten.</p></div></article>
+<div class="method-grid"><article class="panel method-table-panel"><div class="panel-heading"><div><div class="panel-kicker">DIMENSI PENGUKURAN</div><h2>Indikator model</h2></div></div><div class="indicator-method-list"><div class="method-row"><span class="method-code">AR</span><div><strong>Keterjangkauan pupuk</strong><p>Rasio harga pupuk terhadap harga komoditas; parameter produksi dan komposisi diestimasi di tingkat kecamatan.</p></div><span class="method-model">4 &amp; 5</span></div><div class="method-row"><span class="method-code">FB</span><div><strong>Beban biaya pupuk</strong><p>Proporsi biaya pupuk terhadap total biaya usaha tani, dengan penyesuaian tipe lahan dan komposisi komoditas.</p></div><span class="method-model">4 &amp; 5</span></div><div class="method-row"><span class="method-code">DEP</span><div><strong>Ketergantungan pertanian (proksi)</strong><p>Rasio luas lahan pertanian sebagai proksi ketergantungan wilayah pada sektor pertanian.</p></div><span class="method-model">4 &amp; 5</span></div><div class="method-row"><span class="method-code">GAP</span><div><strong>Akses pasokan (proksi cakupan subsidi)</strong><p>1 dikurangi proporsi rumah tangga pengguna pupuk yang menerima subsidi.</p></div><span class="method-model">5 saja</span></div><div class="method-row"><span class="method-code">ECO</span><div><strong>Kapasitas ekonomi (proksi kemiskinan)</strong><p>Rasio penduduk miskin Desil 1 sebagai proksi kapasitas ekonomi rumah tangga.</p></div><span class="method-model">4 &amp; 5</span></div></div></article>
+<article class="panel formula-panel"><div class="panel-heading"><div><div class="panel-kicker">PROSES ANALISIS</div><h2>Alur perhitungan</h2></div></div><div class="process-list"><div><b>01</b><span>Penyelarasan data pada kunci kecamatan–desa.</span></div><div><b>02</b><span>Pembentukan indikator dan normalisasi min–max.</span></div><div><b>03</b><span>Penetapan bobot sama rata atau AHP dengan uji konsistensi.</span></div><div><b>04</b><span>Agregasi indeks dengan Weighted Linear Combination.</span></div><div><b>05</b><span>Simulasi kenaikan harga dan penghitungan FST.</span></div><div><b>06</b><span>Visualisasi peta, profil desa, dan keluaran simulasi.</span></div></div><div class="equation-card"><span class="mini-label">PERSAMAAN UTAMA</span><div>IKD-SP<sub>j</sub> = ∑ w<sub>i</sub> X<sub>ij</sub></div><p>Bobot indikator dikalikan nilai indikator ternormalisasi pada setiap desa.</p></div></article></div>
+<div class="method-grid bottom-method-grid">
+<article class="panel data-coverage-panel">
+<div class="panel-heading"><div><div class="panel-kicker">KETERSEDIAAN &amp; KUALITAS DATA</div><h2>Cakupan unit analisis</h2></div></div>
+<div class="coverage-stat"><div><strong>208</strong><span>Desa/kelurahan · IKD-SP 3 indikator (tanpa akses)</span></div><div class="coverage-progress"><span style="width:100%"></span></div></div>
+<div class="coverage-stat"><div><strong>142</strong><span>Desa dengan catatan cakupan subsidi · IKD-SP 4 indikator (dengan akses)</span></div><div class="coverage-progress"><span style="width:68.27%"></span></div></div>
+<div class="data-quality-list">
+<div><span>FSVA 2025 tingkat desa</span><b class="quality-tag quality-good">208/208 tersedia</b></div>
+<div><span>ST2023 pupuk bersubsidi</span><b class="quality-tag quality-partial">142/208 tersedia</b></div>
+<div><span>AR dan FB</span><b class="quality-tag quality-estimate">Estimasi 20 kecamatan</b></div>
+<div><span>Bobot AHP (penilaian peneliti)</span><b class="quality-tag quality-pending">Menunggu tinjauan pembimbing</b></div>
+</div>
+<div class="data-note"><b>Catatan interpretasi</b><p>AR dan FB saat ini dihitung pada tingkat kecamatan lalu diwariskan ke desa dalam kecamatan yang sama. Data cakupan subsidi tersedia pada 12 dari 20 kecamatan; delapan kecamatan belum memiliki catatan ST2023 pada berkas yang digunakan.</p></div>
+</article>
+<article class="panel assumption-panel">
+<div class="panel-heading"><div><div class="panel-kicker">PARAMETER ANALISIS</div><h2>Nilai yang sedang digunakan</h2></div></div>
+<div class="parameter-summary" id="parameterSummary"></div>
+<div class="data-note"><b>Status parameter</b><p>Harga pupuk campuran Rp4.850/kg dibentuk dari asumsi campuran harga subsidi dan nonsubsidi pada kalkulator awal. Harga padi Rp8.000/kg adalah asumsi pilot; harga jagung Rp5.500/kg mengacu pada batas bawah HPP petani. Rentang normalisasi AR dan FB tetap memakai patokan parameter awal agar perubahan input tidak hilang karena rentang ikut bergeser. Parameter dapat diubah melalui panel kiri.</p></div>
+<div class="weight-summary"><b>Metode bobot aktif</b><span id="weightMethodSummary">Sama rata · masing-masing 20%</span></div>
+<div class="weight-summary-list" id="weightSummaryList"></div>
+</article>
+</div>
+<article class="panel tracker-panel">
+<div class="panel-heading"><div><div class="panel-kicker">PELACAK DATA PENELITIAN · 25 NOVEMBER 2026</div><h2>Status pemenuhan kebutuhan data</h2></div><span class="panel-tag">22 KEBUTUHAN</span></div>
+<div class="tracker-kpis"><div><strong>3</strong><span>Data diterima</span></div><div><strong>11</strong><span>Sumber ditemukan</span></div><div><strong>5</strong><span>Belum dimulai</span></div><div><strong>1</strong><span>Menunggu balasan</span></div><div><strong>1</strong><span>Sudah diajukan</span></div><div><strong>0</strong><span>Selesai diolah</span></div><div><strong>1</strong><span>Tidak perlu diminta</span></div></div>
+<p class="tracker-note">Masih ada pekerjaan lanjutan pada PODES 2025 (mikrodata), batas desa, komposisi komoditas per desa, struktur biaya lokal, kios pupuk berkoordinat, serta tinjauan pembimbing atas matriks AHP.</p>
+</article>
+<article class="panel source-table-panel">
+<div class="panel-heading"><div><div class="panel-kicker">REFERENSI INPUT &amp; DATA</div><h2>Sumber utama dan batas penggunaannya</h2></div></div>
+<div class="table-scroll"><table class="data-table source-data-table"><thead><tr><th>DATA / PARAMETER</th><th>SUMBER</th><th>STATUS / CATATAN</th></tr></thead><tbody>
+<tr><td>Indikator desa dan IKP</td><td>FSVA Kabupaten Sragen 2025 · DKP3 Sragen</td><td>208 desa; IKP kontinu digunakan sebagai pembanding, bukan kelas komposit.</td></tr>
+<tr><td>Cakupan pupuk bersubsidi</td><td>Sensus Pertanian 2023 · BPS Kabupaten Sragen</td><td>142 desa pada berkas yang tersedia; tidak tersedia untuk 8 kecamatan.</td></tr>
+<tr><td>Biaya pupuk padi</td><td><a href="https://psekp.setjen.pertanian.go.id/web/wp-content/uploads/2026/01/PB-2025-potensi-dampak-kebijakan-penurunan-het-pupuk-bersubsidi.pdf" rel="noopener" target="_blank">Policy brief PSEKP Kementan 2025</a></td><td>10,59% padi irigasi dan 11,68% padi tadah hujan.</td></tr>
+<tr><td>Biaya pupuk jagung</td><td><a href="https://www.researchgate.net/publication/349031249_ANALISIS_BIAYA_DAN_PENDAPATAN_USAHATANI_JAGUNG_HIBRIDA_DI_DESA_CIHAUR_KECAMATAN_MAJA_KABUPATEN_MAJALENGKA" rel="noopener" target="_blank">Studi usahatani jagung hibrida</a></td><td>10,97%; sumber di luar Sragen, kualitas bukti lebih lemah dan perlu diganti dengan data lokal.</td></tr>
+<tr><td>Harga gabah padi</td><td><a href="https://solopos.espos.id/harga-gabah-kering-panen-masih-rp8300-per-kg-petani-sragen-untung-besar-2259357" rel="noopener" target="_blank">Espos/Solopos · Oktober 2026</a> · <a href="https://mediaindonesia.com/nusantara/958847/tak-ada-tanaman-padi-puso-petani-sragen-nikmati-harga-gkp-rp9000-per-kg" rel="noopener" target="_blank">Media Indonesia · 21 November 2026</a></td><td>Harga pasar Sragen dilaporkan Rp7.900–8.300/kg pada Oktober dan sampai Rp9.000/kg pada 21 November 2026; Rp8.000/kg tetap menjadi asumsi awal pilot.</td></tr>
+<tr><td>Harga jagung</td><td><a href="https://infopublik.id/kategori/prioritas-nasional-2026/997526/bapanas-bulog-wajib-beli-jagung-petani-hpp-rp6400kg" rel="noopener" target="_blank">Bapanas · SE No. 457 Tahun 2026</a></td><td>Rp5.500/kg untuk petani pada kadar air 18–20%; harga pasar Sragen masih perlu dikonfirmasi.</td></tr>
+<tr><td>Harga pupuk bersubsidi</td><td><a href="https://kemenkopangan.go.id/assets/images/artikel/d4f442c2e7eb2352b1b1bccd5d4c263f.pdf" rel="noopener" target="_blank">Kemenko Pangan · Kepmentan 1117/2025</a></td><td>HET urea Rp1.800/kg dan NPK Rp1.840/kg; HP campuran model bukan HET murni.</td></tr>
+<tr><td>Parameter produksi dan sawah kecamatan</td><td>FSVA Sragen 2025 Tabel 2.4–2.5; Perbup Sragen No. 9 Tahun 2026 Tabel III.6</td><td>Komposisi padi–jagung dan tipe lahan masih dihitung di tingkat kecamatan.</td></tr>
+</tbody></table></div>
+</article>
+</section></div></details><details class="map-module-accordion" id="operationsAccordion"><summary><div class="map-module-summary-copy"><strong>Pusat operasional</strong><small>Agenda verifikasi, skenario tersimpan, laporan PDF, pembaruan dataset, serta backup dan pemulihan.</small></div><span aria-hidden="true" class="map-module-chevron"></span></summary><div class="map-module-content"><section class="page map-embedded-module" id="page-operations">
+<div class="page-heading">
+<div><div class="eyebrow">OPERATIONAL DECISION SUPPORT</div><h1>Pusat Operasional</h1><p>Ubah hasil analisis menjadi agenda verifikasi, simpan skenario kerja, perbarui dataset, dan susun laporan yang dapat ditinjau.</p></div>
+<div class="heading-meta"><span class="meta-label">STATUS OPERASI</span><strong>LOKAL · TERKENDALI</strong><span class="meta-sub">Penyimpanan browser &amp; ekspor</span></div>
+</div>
+<div class="kpi-grid ops-kpis">
+<article class="kpi-card"><div class="kpi-top"><span>P1 · SEGERA DITINJAU</span><span class="kpi-symbol">!</span></div><div class="kpi-value" id="opsP1">—</div><div class="kpi-foot">Screening berdasarkan aturan aktif</div></article>
+<article class="kpi-card"><div class="kpi-top"><span>P2 · PERLU PERHATIAN</span><span class="kpi-symbol">⌁</span></div><div class="kpi-value" id="opsP2">—</div><div class="kpi-foot">Perlu verifikasi terjadwal</div></article>
+<article class="kpi-card"><div class="kpi-top"><span>P3 · PEMANTAUAN</span><span class="kpi-symbol">◌</span></div><div class="kpi-value" id="opsP3">—</div><div class="kpi-foot">Pemantauan berkala</div></article>
+<article class="kpi-card accent-card"><div class="kpi-top"><span>DATA BERLAKU</span><span class="kpi-symbol">◈</span></div><div class="kpi-value" id="opsDataRows">208</div><div class="kpi-foot" id="opsDataVersion">Dataset bawaan · 208 desa</div></article>
+</div>
+<article class="panel ops-recommendations-panel">
+<div class="panel-heading"><div><div class="panel-kicker">RULE-BASED ACTION QUEUE</div><h2>Agenda verifikasi dan tindak lanjut</h2></div><span class="panel-tag" id="opsActionCount">— UNIT</span></div>
+<p class="analytics-intro">Agenda dibentuk dari kelompok prioritas, indikator relatif tertinggi, dan skenario aktif. Ini adalah daftar pemeriksaan awal, bukan instruksi resmi, penetapan penerima manfaat, atau keputusan alokasi anggaran.</p>
+<div class="ops-guidance-strip"><b>Prinsip penggunaan</b><span>Periksa sumber dan kondisi lapangan sebelum mengubah daftar screening menjadi keputusan program. AR/FB masih memakai estimasi tingkat kecamatan yang diwariskan ke desa.</span></div>
+<div class="ops-recommendation-grid" id="opsRecommendationList"><div class="empty-state">Menyiapkan agenda verifikasi…</div></div>
+<div class="ops-table-footer"><span id="opsRecommendationNote">Menampilkan unit prioritas yang perlu ditinjau.</span><button class="download-button" id="exportOpsActions">↓ Ekspor agenda CSV</button></div>
+</article>
+<div class="ops-two-column">
+<article class="panel ops-scenario-panel">
+<div class="panel-heading"><div><div class="panel-kicker">SCENARIO WORKSPACE</div><h2>Simpan skenario kerja</h2></div><span class="panel-tag">LOCAL</span></div>
+<p class="analytics-intro">Simpan kombinasi model, ambang, harga, bobot, dan guncangan yang sedang aktif. Skenario tersimpan pada browser/perangkat ini.</p>
+<div class="ops-save-form"><div class="field-block"><label for="scenarioNameInput">Nama skenario</label><input class="light-input" id="scenarioNameInput" maxlength="64" placeholder="Contoh: Tekanan harga +50% · model 5"/></div><button class="primary-button" id="saveScenarioBtn">＋ Simpan skenario aktif</button></div>
+<div class="ops-status-line" id="scenarioSaveStatus" role="status">Belum ada skenario yang disimpan.</div>
+<div class="ops-saved-header"><b>Skenario tersimpan</b><span id="savedScenarioCount">0</span></div>
+<div class="saved-scenario-list" id="savedScenarioList"><div class="empty-state">Belum ada skenario tersimpan.</div></div>
+<div class="ops-inline-actions"><button class="download-button" id="exportScenariosBtn">↓ Ekspor skenario JSON</button><button class="download-button" id="importScenariosBtn">↑ Impor skenario JSON</button><input accept=".json,application/json" hidden="" id="scenarioImportFile" type="file"/></div>
+</article>
+<article class="panel ops-report-panel">
+<div class="panel-heading"><div><div class="panel-kicker">AUTOMATED ANALYTICAL REPORT</div><h2>Laporan analisis</h2></div><span class="panel-tag">PRINT / PDF</span></div>
+<p class="analytics-intro">Susun laporan dari parameter, hasil model, status prioritas, uji hubungan, agenda pemeriksaan, dan catatan batas interpretasi saat ini.</p>
+<div class="report-preview" id="reportPreview"></div>
+<div class="report-includes"><span>✓ Ringkasan model dan skenario</span><span>✓ Distribusi kategori dan daftar prioritas</span><span>✓ Rekomendasi verifikasi beserta dasar pemicu</span><span>✓ Sumber, cakupan, dan keterbatasan data</span></div>
+<button class="primary-button report-button" id="printReportBtn">▤ Cetak / simpan sebagai PDF</button>
+<small class="ops-hint">Pada dialog cetak browser, pilih “Save as PDF” untuk menyimpan berkas PDF.</small>
+</article>
+</div>
+<article class="panel ops-data-panel">
+<div class="panel-heading"><div><div class="panel-kicker">DATA STEWARDSHIP &amp; VERSION CONTROL</div><h2>Pembaruan dan pengelolaan data</h2></div><span class="panel-tag">CSV · JSON BACKUP</span></div>
+<p class="analytics-intro">Unduh template yang berisi unit desa saat ini, perbarui kolom nilai dan metadata sumber, lalu unggah kembali. Sistem memeriksa kelengkapan, rentang angka, duplikasi kunci, dan kesesuaian 208 pasangan kecamatan–desa sebelum mengganti dataset aktif.</p>
+<div class="ops-data-grid">
+<div class="data-update-box">
+<div class="data-update-title"><span class="data-update-icon">↻</span><div><b>Perbarui dataset desa</b><small>Format CSV dengan kunci kecamatan + desa</small></div></div>
+<div class="ops-inline-actions"><button class="download-button" id="downloadDataTemplateBtn">↓ Unduh template berisi data saat ini</button><label class="download-button file-label" for="dataUpdateFile">↑ Pilih CSV pembaruan</label><input accept=".csv,text/csv" hidden="" id="dataUpdateFile" type="file"/></div>
+<div class="ops-status-line" id="dataUpdateStatus" role="status">Dataset bawaan aktif. Belum ada pembaruan lokal.</div>
+<div class="ops-inline-actions"><button class="side-reset-button light-reset" id="resetDataBtn">Pulihkan dataset bawaan</button></div>
+<small class="ops-hint">Impor mengganti nilai untuk himpunan unit yang sama. Untuk menambah/mengubah batas administrasi atau nama unit, sesuaikan kode wilayah dan sumber geospasial terlebih dahulu.</small>
+</div>
+<div class="data-update-box">
+<div class="data-update-title"><span class="data-update-icon">⇄</span><div><b>Backup dan pemulihan</b><small>Cadangkan data, kios, skenario, dan parameter analisis</small></div></div>
+<div class="ops-inline-actions"><button class="download-button" id="downloadFullBackupBtn">↓ Unduh backup lengkap JSON</button><label class="download-button file-label" for="fullBackupFile">↑ Pulihkan dari backup</label><input accept=".json,application/json" hidden="" id="fullBackupFile" type="file"/></div>
+<div class="ops-status-line" id="backupStatus" role="status">Backup disimpan sebagai file yang dapat dipindahkan ke perangkat lain.</div>
+<div class="data-quality-mini" id="opsDataQuality"></div>
+</div>
+</div>
+<div class="ops-storage-note"><b>Catatan penyimpanan</b><span>Data dan skenario yang diubah disimpan pada browser/perangkat ini melalui penyimpanan lokal. Belum ada sinkronisasi multi-pengguna, login, server database, atau pembaruan otomatis dari instansi. Gunakan backup JSON untuk memindahkan pekerjaan.</span></div>
+</article>
+</section></div></details></section><footer class="site-footer"><span>SI-TANGGUH SRAGEN</span><span>Sistem Informasi Ketangguhan Desa terhadap Guncangan Harga Pupuk</span><span>PROTOTIPE FUNGSIONAL · TAHAP 4</span></footer></section>
+<div aria-hidden="true" hidden="hidden" id="legacy-pages"><section class="page" id="page-overview">
+<div class="page-heading">
+<div><div class="eyebrow">VILLAGE-LEVEL FERTILIZER SHOCK INTELLIGENCE</div><h1>Pusat Ketangguhan Desa</h1><p>Pantau kerentanan, bandingkan wilayah, dan uji skenario guncangan harga pupuk.</p></div>
+<div class="heading-meta"><span class="meta-label">SKENARIO AKTIF</span><strong id="overviewScenario">Kenaikan +30%</strong><span class="meta-sub" id="overviewModel">IKD-SP · 4 indikator</span></div>
+</div>
+<div class="dashboard-grid overview-grid">
+<article class="panel chart-panel">
+<div class="panel-heading"><div><div class="panel-kicker">SEBARAN WILAYAH</div><h2>Komposisi kategori</h2></div><span class="panel-tag">DESA</span></div>
+<div class="chart-wrap donut-wrap"><canvas id="categoryChart"></canvas><div class="donut-center"><strong id="donutTotal">208</strong><span>desa</span></div></div>
+<div class="legend-list" id="categoryLegend"></div>
+<p class="chart-caption">Rendah ≤ 0,33 · Sedang &gt; 0,33 hingga ambang · Tinggi &gt; ambang.</p>
+</article>
+<article class="panel chart-panel">
+<div class="panel-heading"><div><div class="panel-kicker">SENSITIVITAS HARGA</div><h2>Respons indeks terhadap guncangan</h2></div><span class="panel-tag">IKD-SP</span></div>
+<div class="chart-wrap line-wrap"><canvas id="scenarioChart"></canvas></div>
+<div class="chart-footnote"><span class="tiny-line"></span> Rata-rata indeks pada setiap skenario</div>
+</article>
+</div>
+<div class="dashboard-grid lower-grid">
+<article class="panel table-panel">
+<div class="panel-heading"><div><div class="panel-kicker">PRIORITAS PEMANTAUAN</div><h2>Desa dengan indeks tertinggi</h2></div><button class="text-button" data-goto="map">Buka peta <span>↗</span></button></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>NO.</th><th>DESA / KECAMATAN</th><th>IKD-SP</th><th>KATEGORI</th><th>FST</th></tr></thead><tbody id="topVillageBody"></tbody></table></div>
+</article>
+<article class="panel district-panel">
+<div class="panel-heading"><div><div class="panel-kicker">AGREGASI ADMINISTRATIF</div><h2>Rata-rata per kecamatan</h2></div><span class="panel-tag">TOP 6</span></div>
+<div class="district-bars" id="districtBars"></div>
+<button class="panel-link" data-goto="map">Lihat seluruh kecamatan <span>→</span></button>
+</article>
+</div>
+</section><section class="page" id="page-simulator">
+<div class="page-heading"><div><div class="eyebrow">POLICY SCENARIO LAB</div><h1>Simulasi Kebijakan</h1><p>Uji bagaimana tekanan harga pupuk dan perluasan cakupan subsidi mengubah indeks kerentanan.</p></div><div class="heading-meta"><span class="meta-label">SIMULASI HARGA</span><strong id="simScenarioTitle">+30%</strong><span class="meta-sub">Perubahan harga pupuk</span></div></div>
+<div class="kpi-grid sim-kpis"><article class="kpi-card"><div class="kpi-top"><span>INDEKS DASAR</span><span class="kpi-symbol">◌</span></div><div class="kpi-value" id="simBaseMean">0,000</div><div class="kpi-foot">Rata-rata IKD-SP</div></article><article class="kpi-card"><div class="kpi-top"><span>INDEKS SKENARIO</span><span class="kpi-symbol">⌁</span></div><div class="kpi-value" id="simScenarioMean">0,000</div><div class="kpi-foot">Setelah guncangan harga</div></article><article class="kpi-card"><div class="kpi-top"><span>PERUBAHAN INDEKS</span><span class="kpi-symbol">Δ</span></div><div class="kpi-value" id="simDelta">+0,000</div><div class="kpi-foot">Rata-rata perubahan</div></article><article class="kpi-card accent-card"><div class="kpi-top"><span>DESA KATEGORI TINGGI</span><span class="kpi-symbol">↗</span></div><div class="kpi-value" id="simHigh">0</div><div class="kpi-foot">Pada skenario aktif</div></article></div>
+<div class="dashboard-grid sim-chart-grid"><article class="panel chart-panel"><div class="panel-heading"><div><div class="panel-kicker">ANALISIS CAKUPAN</div><h2>Dampak perluasan subsidi</h2></div><button class="download-button" id="exportCoverage">↓ Ekspor CSV</button></div><div class="coverage-result" id="coverageResult"></div><div class="chart-wrap coverage-chart-wrap"><canvas id="coverageChart"></canvas></div></article></div>
+</section></div></div>
+</main>
+</div>
+<div aria-hidden="true" id="printReportRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.14/dist/esri-leaflet.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

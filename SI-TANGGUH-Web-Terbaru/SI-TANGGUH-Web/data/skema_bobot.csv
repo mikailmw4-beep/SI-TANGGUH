@@ -1,0 +1,5 @@
+Skema,w_TEKANAN,w_KETERGANTUNGAN,w_AKSES,w_KAPASITAS,IKD_rata2,Desa_sedang_atas,Desa_FST,FST_terendah,Spearman_vs_AHP,Top5
+AHP (usulan),0.455,0.141,0.141,0.263,0.198,14,86,50.0,1.0,"Jekawal, Jenar, Gilirejo Baru, Galeh, Sigit"
+Sama rata,0.25,0.25,0.25,0.25,0.244,33,15,24.0,0.967,"Jenar, Jekawal, Sigit, Galeh, Tlogotirto"
+Entropi,0.582,0.112,0.154,0.152,0.154,0,200,57.00000000000001,0.973,"Jekawal, Jenar, Sigit, Galeh, Tlogotirto"
+CRITIC,0.064,0.156,0.478,0.302,0.317,90,8,0.0,0.843,"Jenar, Jekawal, Jetis, Galeh, Sigit"
